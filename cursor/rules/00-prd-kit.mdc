@@ -1,0 +1,21 @@
+---
+description: 'PRD 工具包 - 总规则：PRD 位置、@ 约定、安全；细节见 prd-workflow.mdc 与项目 config/PROJECT.md'
+globs: ['*']
+alwaysApply: true
+---
+
+# PRD 工具包 - 总规则（极简）
+
+## 工作流
+
+- 实现范围以 **PRD** 为准。默认 PRD 路径见 **项目内 `config/PROJECT.md`**（未单独拆分时，约定为 `docs/prd/active/*.md`，完成后可移至 `docs/prd/archive/`；模板见本工具包 `templates/prd/feature-template.md` 或你仓库中的 `docs/prd/templates/`）。
+- 在 Cursor Composer 中：先 **@** 当前 PRD 文件，再 **@** `prd-workflow.mdc` 与本文件。若项目已启用 **Stack Profile**（从 `examples/<stack>/` 复制到 `.cursor/rules/` 的架构/命名规范），**一并 @** 对应 mdc。
+- 分层、步骤、禁止空补业务、报告格式等见 **`prd-workflow.mdc`**，不在此重复。
+
+## 验证
+
+- 有代码改动时，执行 **`config/PROJECT.md`** 中列出的验证命令；未写则先补全该文件再提交流程。
+
+## 安全
+
+- 不在聊天或已跟踪文件中写入真实密钥；环境变量名仅使用仓库内 **`.env.example`**（或项目文档）中已列出的名称。

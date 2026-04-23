@@ -1,0 +1,194 @@
+---
+description: '（示例 profile）Godot 4 项目 C# 命名约定；GDScript 仅适用于 addons 等。来自 prd-kit/examples/godot-csharp'
+globs: ['*.cs', '*.tscn', '*.tres']
+alwaysApply: false
+---
+
+# 命名规范
+
+> **prd-kit 说明**：本文件为**可选** Stack Profile。请与 `framework.mdc` 及核心规则 `00-prd-kit.mdc`、`prd-workflow.mdc` 一并使用。以下「存量 / 本仓库」指**采用此 profile 的**目标游戏项目，路径请按你仓库实际调整。
+
+
+游戏与场景逻辑使用 **C#**，命名统一为 **C# 风格**。`addons/**` 下的 **GDScript 插件**可沿用 Godot 惯用写法；本文件以 C# 规则为主，插件脚本见文末简短对照。
+
+**存量与目标：** 下列规则为 **目标规范**。仓库中已有文件名或符号（如 `ToolUI`、`Enums.Tool`）若不一致，**后续重构对齐**，新代码应优先符合本文件。
+
+---
+
+## 1. 类型、类、场景、节点 — PascalCase
+
+类、脚本类名、场景资源、场景树节点均使用 `PascalCase`。
+
+```csharp
+public partial class Player : CharacterBody2D
+{
+    // 场景中节点命名应有意义，避免保留默认泛名
+    // 好: GetNode<ProgressBar>("HealthBar")
+    // 差: GetNode<Sprite2D>("Sprite2D") — 应改为语义化名称
+}
+```
+
+场景文件：`Player.tscn`，而非 `player.tscn`。
+
+---
+
+## 2. UI 脚本 — 目标后缀 `View`
+
+任何**直接依赖 Godot UI 控件**（`Control`、`Panel`、`VBoxContainer`、`Button`、`Label` 等）的脚本，目标命名为 **`*View`**：
+
+| 目标命名 | 存量 / 待重命名示例 |
+|----------|---------------------|
+| `ShopView` | `ShopUI` |
+| `ToolView` | `ToolUI` |
+| `ResourceView` | `ResourceUI` |
+| `PlantInfoView` | `PlantInfo` |
+| `DialogView` | `Dialog` |
+| `FishingGameView` | `FishingGame`（含 UI 逻辑时） |
+| `ShopButtonView` | `ShopButton`（若主要为 UI 控件逻辑） |
+
+非 View 的 UI 相关类型保留原后缀：
+
+```
+UIManager       — 管理器
+OpenViewCommand — 命令
+```
+
+---
+
+## 3. 脚本用途后缀（C#）
+
+每个类型名使用且仅使用一种后缀，便于从文件名识别职责：
+
+| 后缀 | 用途 | 示例 |
+|------|------|------|
+| `View` | 依赖 UI 节点的场景脚本 | `ShopView`、`BagView` |
+| `Manager` | 子系统管理 | `UIManager`、`SaveManager` |
+| `Command` | 单一用户动作 | `OpenViewCommand` |
+| `Data` | 配置或纯数据 | `ItemData`、`PlantData` |
+| `Resource` / `Res` | 自定义 `Resource` 子类 | `PlantResource`（与项目现有 `PlantResource.cs` 一致时可优先 `Resource`） |
+| `Service` | 领域服务 | `WeatherService` |
+| `Controller` | 输入或流程控制 | `Player` 可与 `Controller` 组合命名视项目习惯 |
+| `Component` | 可复用行为节点脚本 | `HealthComponent` |
+| `State` | 状态机状态 | `FishingState` |
+| `System` | Autoload / 全局入口 | `EventSystem` |
+| `Factory` | 创建逻辑 | `ItemFactory` |
+| `Helper` | 静态工具 | `MathHelper` |
+
+不要混用多个后缀（例如 `ShopViewManager`）。
+
+---
+
+## 4. 常量 — `C_` 前缀 + 可读形式
+
+**目标（C#）：** 使用前缀 `C` 后接 **PascalCase** 片段，表达清晰且避免全大写下划线与常规 C# 公共常量风格冲突过大：
+
+```csharp
+public const int CMaxLife = 20;
+public const float CTileSize = 16f;
+public const string CScenePathPlayer = "res://scenes/characters/Player.tscn";
+```
+
+只读查找表（字典、数组）同样建议 `C` + PascalCase 名称，例如 `CPlayerSkins`。
+
+**存量：** 若现有代码使用其他常量风格，可渐进迁移至上述约定。
+
+---
+
+## 5. 枚举 — 类型名 `E_` 前缀
+
+枚举**类型**使用 `E_` + `PascalCase`，枚举**成员**使用 `PascalCase`（无前缀）：
+
+```csharp
+public enum E_Style { Basic, Cowboy, English, Baseball, Beanie, Straw }
+public enum E_State { Default, Fishing, Building, Shop }
+public enum E_Tool { Axe, Hoe, Sword, Water, Fish, Seed }
+public enum E_Machine { Sprinkler, Fisher, Scarecrow, Delete }
+public enum E_Seed { Tomato, Corn, Pumpkin, Wheat }
+public enum E_Item { Wood, Apple, Tomato, Corn, Wheat, Pumpkin, Fish }
+public enum E_Shop { Main, Hat }
+public enum E_ItemType { Consumable, Material, Equipment }
+```
+
+**与存量代码：** 若项目中存在如 `global/Enums.cs` 等使用静态容器 `Enums` 内嵌 `Tool`、`Style` 等名称（类型名 **无** `E_` 前缀），与上表 **不一致**；**计划后续重构**为独立 `E_Tool`、`E_Style` 等（或等价命名空间组织），新枚举定义请直接采用 `E_` 类型名。
+
+---
+
+## 6. 变量与字段（C#）
+
+| 范围 | 约定 | 示例 |
+|------|------|------|
+| 私有字段 | `_camelCase` | `private E_Tool _currentTool;` |
+| `[Export]` 字段 | `_camelCase` | `[Export] private float _speed;` |
+| 属性 | `PascalCase` | `public E_Tool CurrentTool { get; set; }` |
+| 参数 / 局部 | `camelCase` | `void TakeDamage(int amount)`，`var newPos = …` |
+
+（目标枚举类型名为 `E_Tool` 时，示例为 `E_Tool`；迁移完成前若仍使用 `Enums.Tool`，字段命名规则不变。）
+
+---
+
+## 7. 方法（C#）
+
+| 范围 | 约定 | 示例 |
+|------|------|------|
+| 公共 / 内部实例方法 | `PascalCase` | `public void TakeDamage(int amount)` |
+| Godot 虚生命周期 | `override` + Godot 名称 | `public override void _Ready()`、`public override void _Process(double delta)` |
+| 私有辅助方法 | `PascalCase` | `private void HandleInput()` |
+
+---
+
+## 8. 信号（C#）
+
+`[Signal]` 委托类型使用 **PascalCase**，并以 `EventHandler` 结尾（Godot 生成约定）：
+
+```csharp
+[Signal]
+public delegate void ToolUsedEventHandler(E_Tool tool, Vector2 pos);
+```
+
+---
+
+## 目录命名
+
+场景与脚本目录使用 **kebab-case**：
+
+```
+scenes/characters/
+scenes/ui/
+scenes/objects/
+scenes/machines/
+scenes/levels/
+scenes/vfx/
+global/
+resources/
+```
+
+---
+
+## 快速参考（C# 游戏代码）
+
+| 元素 | 格式 | 示例 |
+|------|------|------|
+| 脚本 / 类 | PascalCase + 单一后缀 | `Player`、`ShopView` |
+| 枚举类型 | `E_PascalCase` | `E_ItemType` |
+| 枚举成员 | PascalCase | `E_ItemType.Consumable` |
+| 常量 | `C` + PascalCase | `CMaxLife`、`CScenePathPlayer` |
+| 私有字段 | `_camelCase` | `_currentTool` |
+| 属性 | PascalCase | `CurrentTool` |
+| 方法 | PascalCase | `GetInput()` |
+| 信号委托 | PascalCase + EventHandler | `ToolUsedEventHandler` |
+| 目录 | kebab-case | `scenes/ui/` |
+
+---
+
+## 附录：`addons/**` GDScript（插件）
+
+仅在为插件编写或修改 GDScript 时参考：
+
+| 元素 | 约定 |
+|------|------|
+| 类 / `class_name` | PascalCase |
+| 成员变量、局部、函数 | `snake_case` |
+| 常量 | `UPPER_SNAKE`，建议仍加 `C_` 前缀以与项目一致 |
+| 信号名 | PascalCase |
+
+插件命名不要求与 C# 游戏层完全一致，但 **新增公共 API** 时建议仍考虑与上表 C# 侧可读性对齐。

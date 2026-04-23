@@ -1,0 +1,14 @@
+---
+description: 'PRD 工具包 - 新协作入口：读 README 与项目 config/PROJECT.md'
+globs: ['*']
+alwaysApply: false
+---
+
+# 使用本工具包
+
+请先阅读**本工具包**（或你已复制到项目中的同结构目录）中：
+
+1. **README** — 安装：复制 `cursor/rules`、配置 `config/PROJECT.md`、选用 `examples/<stack>`。
+2. **config/PROJECT.md** — 本仓库的 PRD 根路径、验证命令、主栈与补充链接（若尚未填写，在业务仓库中补全一份）。
+
+PRD 模板见 **`templates/prd/feature-template.md`**（可同步到 `docs/prd/templates/`）。
