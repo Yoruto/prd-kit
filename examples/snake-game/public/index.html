@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>贪吃蛇游戏 - Snake Game</title>
+  <meta name="description" content="一个使用 TypeScript 和 HTML5 Canvas 开发的经典贪吃蛇游戏">
+</head>
+<body>
+  <h1 class="game-title">🐍 Snake Game</h1>
+  <p class="game-subtitle">使用 TypeScript + HTML5 Canvas 开发</p>
+
+  <div id="game-container">
+    <!-- 分数显示 -->
+    <div id="score-display">Score: 0</div>
+
+    <!-- 游戏画布 -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- 控制按钮 -->
+    <div class="controls">
+      <button id="start-btn" class="btn btn-primary">Start</button>
+      <button id="pause-btn" class="btn btn-secondary">Pause</button>
+      <button id="reset-btn" class="btn btn-danger">Reset</button>
+    </div>
+
+    <!-- 控制说明 -->
+    <div class="instructions">
+      <h4>🎮 操作说明</h4>
+      <pre>
+方向键 / WASD    控制蛇的移动方向
+空格键 (SPACE)   开始 / 暂停 / 继续
+R 键             重新开始游戏
+P 键             暂停切换
+      </pre>
+    </div>
+
+    <!-- 项目信息 -->
+    <div class="game-info">
+      <h3>📚 关于这个项目</h3>
+      <ul>
+        <li>这是一个 <strong>PRD 驱动开发</strong>的示例项目</li>
+        <li>展示了 <strong>设计 → 规划 → 实现 → 测试</strong> 的完整流程</li>
+        <li>技术栈：<strong>TypeScript + Vite + HTML5 Canvas</strong></li>
+        <li>架构：<strong>分层设计（Core / Renderer / Input）</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>
+      基于 <a href="https://github.com/your-org/prd-kit" target="_blank">prd-kit</a> 构建 |
+      <a href="../../docs/prd/active/snake-game.md" target="_blank">查看 PRD</a> |
+      <a href="../../docs/design/snake-game/README.md" target="_blank">查看设计文档</a>
+    </p>
+  </footer>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
